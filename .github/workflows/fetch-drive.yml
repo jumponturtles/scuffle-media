@@ -5,20 +5,27 @@ on:
       ids:
         description: "Space-separated name=driveId pairs"
         required: true
+      folder:
+        description: "Repo folder to save into"
+        default: "raw"
+permissions:
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: pip install gdown
       - run: |
-          mkdir clips
+          mkdir -p "${{ inputs.folder }}"
           for pair in ${{ inputs.ids }}; do
             name="${pair%%=*}"; id="${pair#*=}"
-            gdown --quiet "$id" -O "clips/$name.mp4"
+            gdown --quiet "$id" -O "${{ inputs.folder }}/$name.mp4"
           done
-          ls -la clips
-      - uses: actions/upload-artifact@v4
-        with:
-          name: clips
-          path: clips/
-          retention-days: 3
+          ls -la "${{ inputs.folder }}"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${{ inputs.folder }}"
+          git commit -m "Add source clips from Drive" || exit 0
+          git push
