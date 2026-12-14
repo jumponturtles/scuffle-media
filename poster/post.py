@@ -58,10 +58,27 @@ def post_instagram(item):
     raise RuntimeError("Instagram container never became ready")
 
 
+def to_page_token():
+    """Accept either a Page token or a (long-lived) user token; swap a user token for the Page's token."""
+    global TOKEN, IG_ID
+    q = urllib.parse.urlencode({"fields": "access_token,instagram_business_account", "access_token": TOKEN})
+    try:
+        with urllib.request.urlopen(f"{API}/{PAGE_ID}?{q}", timeout=60) as r:
+            info = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"token check: {e.code} {e.read().decode()[:400]}")
+    if info.get("access_token"):
+        TOKEN = info["access_token"]
+    if not IG_ID and info.get("instagram_business_account"):
+        IG_ID = info["instagram_business_account"]["id"]
+
+
 def main():
     if not DRY and not TOKEN:
         print("META_PAGE_TOKEN is not set yet, nothing to do.")
         return
+    if not DRY:
+        to_page_token()
     log = json.load(open(LOG)) if os.path.exists(LOG) else {}
     now = dt.datetime.now(dt.timezone.utc)
     failed = False
