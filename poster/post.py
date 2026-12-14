@@ -13,7 +13,7 @@ import datetime as dt, glob, json, os, sys, time, urllib.parse, urllib.request
 
 API = "https://graph.facebook.com/" + os.environ.get("GRAPH_VERSION", "v25.0")
 TOKEN = os.environ.get("META_PAGE_TOKEN", "")
-PAGE_ID = os.environ.get("FB_PAGE_ID", "")
+PAGE_ID = os.environ.get("FB_PAGE_ID") or "1457333647460666"  # Scuffle TCG Page
 IG_ID = os.environ.get("IG_USER_ID", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "jumponturtles/scuffle-media")
 BRANCH = os.environ.get("RAW_BRANCH", "main")
