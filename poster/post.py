@@ -61,6 +61,14 @@ def post_instagram(item):
 def to_page_token():
     """Accept either a Page token or a (long-lived) user token; swap a user token for the Page's token."""
     global TOKEN, IG_ID
+    try:
+        dq = urllib.parse.urlencode({"input_token": TOKEN, "access_token": TOKEN})
+        with urllib.request.urlopen(f"{API}/debug_token?{dq}", timeout=60) as r:
+            d = json.load(r).get("data", {})
+        exp = d.get("expires_at", 0)
+        print("Token type:", d.get("type"), "| expires:", "never" if not exp else dt.datetime.fromtimestamp(exp, dt.timezone.utc).isoformat())
+    except Exception as e:
+        print("Token check skipped:", str(e)[:200])
     q = urllib.parse.urlencode({"fields": "access_token,instagram_business_account", "access_token": TOKEN})
     try:
         with urllib.request.urlopen(f"{API}/{PAGE_ID}?{q}", timeout=60) as r:
