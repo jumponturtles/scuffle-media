@@ -6,6 +6,7 @@ Each queue file looks like:
   "platforms": ["facebook", "instagram"],
   "text": "Caption text",
   "image": "social/week1/p2.jpg"     # path in this repo (public), or a full https URL
+  (or "video": "social/videos1/v1.mp4" for a Facebook video post)
 }
 Posted results are written to posts/posted.json so nothing posts twice.
 """
@@ -39,6 +40,8 @@ def image_url(p):
 
 
 def post_facebook(item):
+    if item.get("video"):
+        return call(f"{PAGE_ID}/videos", {"file_url": image_url(item["video"]), "description": item["text"]})["id"]
     if item.get("image"):
         return call(f"{PAGE_ID}/photos", {"url": image_url(item["image"]), "message": item["text"]})["id"]
     return call(f"{PAGE_ID}/feed", {"message": item["text"]})["id"]
